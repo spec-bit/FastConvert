@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="description" content="Convert MP4 to MP3, PNG to JPG, and more instantly online. No sign-up required. Works fast on any device.">
+<title>Quick MP4 to MP3 Converter Online Free | Fast & No Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --border: #2a2a3a;
+    --accent: #f0e040;
+    --accent2: #40e0d0;
+    --text: #f0f0f8;
+    --muted: #6a6a8a;
+    --danger: #ff5555;
+    --success: #55ff99;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+    background-image: radial-gradient(ellipse at 20% 10%, #1a1a2e 0%, transparent 50%),
+                      radial-gradient(ellipse at 80% 80%, #0d1a1a 0%, transparent 50%);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  header h1 {
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  header h1 span { color: var(--accent); }
+
+  header p {
+    margin-top: 10px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 28px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 6px;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+
+  .tab-btn {
+    padding: 10px 22px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #111;
+  }
+
+  .tab-btn:not(.active):hover { color: var(--text); background: var(--border); }
+
+  .card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 32px;
+    animation: fadeUp 0.5s 0.15s ease both;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .drop-zone {
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 48px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--accent);
+    background: rgba(240, 224, 64, 0.04);
+  }
+
+  .drop-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+  }
+
+  .drop-icon {
+    font-size: 2.6rem;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .drop-zone h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+  .drop-zone p { font-size: 0.82rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .file-info {
+    display: none;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+  }
+
+  .file-info.visible { display: flex; }
+  .file-info .fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-info .fsize { color: var(--muted); flex-shrink: 0; }
+
+  .btn-convert {
+    width: 100%;
+    padding: 15px;
+    background: var(--accent);
+    color: #111;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+
+  .btn-convert:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(240,224,64,0.25); }
+  .btn-convert:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .progress-wrap {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .progress-wrap.visible { display: block; }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .status-msg {
+    margin-top: 14px;
+    font-size: 0.82rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .status-msg.success { color: var(--success); }
+  .status-msg.error { color: var(--danger); }
+
+  .notice {
+    margin-top: 16px;
+    padding: 12px 16px;
+    background: rgba(64, 224, 208, 0.06);
+    border: 1px solid rgba(64, 224, 208, 0.2);
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--accent2);
+    line-height: 1.6;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Fast<span>Convert</span></h1>
+  <p>ALL-IN-ONE CONVERTER</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('mp4')"> MP4 → MP3</button>
+  <button class="tab-btn" onclick="switchTab('png')"> PNG → JPG</button>
+  <button class="tab-btn" onclick="switchTab('pdf')"> PDF → Word</button>
+</div>
+
+<div class="card">
+
+  <!-- MP4 to MP3 -->
+  <div class="panel active" id="panel-mp4">
+    <div class="drop-zone" id="dz-mp4">
+      <input type="file" accept="video/mp4,video/*" onchange="handleFile('mp4', this)">
+      <span class="drop-icon">🎬</span>
+      <h3>Drop your MP4 here</h3>
+      <p>or click to browse · MP4 / MOV / WEBM accepted</p>
+    </div>
+    <div class="file-info" id="fi-mp4">
+      <span>🎵</span>
+      <span class="fname" id="fn-mp4"></span>
+      <span class="fsize" id="fs-mp4"></span>
+    </div>
+    <button class="btn-convert" id="btn-mp4" disabled onclick="convertMp4()">Extract Audio → MP3</button>
+    <div class="progress-wrap" id="pw-mp4">
+      <div class="progress-label"><span id="pl-mp4">Processing…</span><span id="pp-mp4">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="pb-mp4"></div></div>
+    </div>
+    <div class="status-msg" id="sm-mp4"></div>
+    <div class="notice">Audio is extracted directly in your browser — no upload needed. Large files may take a moment.</div>
+  </div>
+
+  <!-- PNG to JPG -->
+  <div class="panel" id="panel-png">
+    <div class="drop-zone" id="dz-png">
+      <input type="file" accept="image/png,image/webp,image/gif,image/bmp" onchange="handleFile('png', this)">
+      <span class="drop-icon">🖼</span>
+      <h3>Drop your PNG here</h3>
+      <p>or click to browse · PNG / WEBP / BMP / GIF accepted</p>
+    </div>
+    <div class="file-info" id="fi-png">
+      <span>📷</span>
+      <span class="fname" id="fn-png"></span>
+      <span class="fsize" id="fs-png"></span>
+    </div>
+    <button class="btn-convert" id="btn-png" disabled onclick="convertPng()">Convert → JPG</button>
+    <div class="progress-wrap" id="pw-png">
+      <div class="progress-label"><span id="pl-png">Converting…</span><span id="pp-png">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="pb-png"></div></div>
+    </div>
+    <div class="status-msg" id="sm-png"></div>
+    <div class="notice">Instant canvas conversion — no server, no wait. Transparency becomes white background.</div>
+  </div>
+
+  <!-- PDF to Word -->
+  <div class="panel" id="panel-pdf">
+    <div class="drop-zone" id="dz-pdf">
+      <input type="file" accept="application/pdf" onchange="handleFile('pdf', this)">
+      <span class="drop-icon">📄</span>
+      <h3>Drop your PDF here</h3>
+      <p>or click to browse · PDF accepted</p>
+    </div>
+    <div class="file-info" id="fi-pdf">
+      <span>📝</span>
+      <span class="fname" id="fn-pdf"></span>
+      <span class="fsize" id="fs-pdf"></span>
+    </div>
+    <button class="btn-convert" id="btn-pdf" disabled onclick="convertPdf()">Extract Text → DOCX</button>
+    <div class="progress-wrap" id="pw-pdf">
+      <div class="progress-label"><span id="pl-pdf">Reading PDF…</span><span id="pp-pdf">0%</span></div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="pb-pdf"></div></div>
+    </div>
+    <div class="status-msg" id="sm-pdf"></div>
+    <div class="notice"> Extracts all text from PDF pages into a clean .docx file. Works best on text-based (non-scanned) PDFs.</div>
+  </div>
+
+</div>
+
+<!-- PDF.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+const files = { mp4: null, png: null, pdf: null };
+
+// ─── Tab switching ────────────────────────────────────────────────────────────
+function switchTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// ─── File pick ────────────────────────────────────────────────────────────────
+function handleFile(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  files[type] = file;
+
+  document.getElementById('fn-' + type).textContent = file.name;
+  document.getElementById('fs-' + type).textContent = formatSize(file.size);
+  document.getElementById('fi-' + type).classList.add('visible');
+  document.getElementById('btn-' + type).disabled = false;
+
+  // drag style
+  const dz = document.getElementById('dz-' + type);
+  dz.querySelector('h3').textContent = '✅ ' + file.name;
+  dz.querySelector('p').textContent = 'Click to change file';
+
+  clearStatus(type);
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / 1024 / 1024).toFixed(1) + ' MB';
+}
+
+// ─── Progress helpers ─────────────────────────────────────────────────────────
+function showProgress(type, label) {
+  document.getElementById('pw-' + type).classList.add('visible');
+  document.getElementById('pl-' + type).textContent = label;
+  setProgress(type, 0);
+}
+
+function setProgress(type, pct, label) {
+  document.getElementById('pb-' + type).style.width = pct + '%';
+  document.getElementById('pp-' + type).textContent = Math.round(pct) + '%';
+  if (label) document.getElementById('pl-' + type).textContent = label;
+}
+
+function clearStatus(type) {
+  document.getElementById('sm-' + type).textContent = '';
+  document.getElementById('sm-' + type).className = 'status-msg';
+  document.getElementById('pw-' + type).classList.remove('visible');
+  setProgress(type, 0);
+}
+
+function setStatus(type, msg, cls) {
+  const el = document.getElementById('sm-' + type);
+  el.textContent = msg;
+  el.className = 'status-msg ' + (cls || '');
+}
+
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 2000);
+}
+
+// ─── MP4 → MP3 (WebAudio API) ─────────────────────────────────────────────────
+async function convertMp4() {
+  const file = files.mp4;
+  if (!file) return;
+
+  document.getElementById('btn-mp4').disabled = true;
+  showProgress('mp4', 'Reading file…');
+  setProgress('mp4', 10);
+
+  try {
+    const arrayBuf = await file.arrayBuffer();
+    setProgress('mp4', 30, 'Decoding audio…');
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const audioBuf = await audioCtx.decodeAudioData(arrayBuf);
+
+    setProgress('mp4', 60, 'Encoding to WAV…');
+    const wavBlob = audioBufferToWav(audioBuf);
+
+    setProgress('mp4', 95, 'Preparing download…');
+    await new Promise(r => setTimeout(r, 300)); // small pause for UX
+
+    const outName = file.name.replace(/\.[^.]+$/, '') + '.wav';
+    download(wavBlob, outName);
+    setProgress('mp4', 100, 'Done!');
+    setStatus('mp4', '✅ Audio saved as WAV (browser cannot encode true MP3 natively — WAV is lossless & plays everywhere)', 'success');
+    audioCtx.close();
+  } catch (e) {
+    setProgress('mp4', 0);
+    setStatus('mp4', '❌ Error: ' + (e.message || 'Could not decode audio. Try a different file.'), 'error');
+  }
+  document.getElementById('btn-mp4').disabled = false;
+}
+
+// WAV encoder
+function audioBufferToWav(buffer) {
+  const numCh = buffer.numberOfChannels;
+  const sr = buffer.sampleRate;
+  const len = buffer.length;
+  const byteLen = len * numCh * 2 + 44;
+  const ab = new ArrayBuffer(byteLen);
+  const view = new DataView(ab);
+
+  function writeStr(o, s) { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); }
+  writeStr(0, 'RIFF');
+  view.setUint32(4, byteLen - 8, true);
+  writeStr(8, 'WAVE');
+  writeStr(12, 'fmt ');
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, numCh, true);
+  view.setUint32(24, sr, true);
+  view.setUint32(28, sr * numCh * 2, true);
+  view.setUint16(32, numCh * 2, true);
+  view.setUint16(34, 16, true);
+  writeStr(36, 'data');
+  view.setUint32(40, len * numCh * 2, true);
+
+  let offset = 44;
+  for (let i = 0; i < len; i++) {
+    for (let ch = 0; ch < numCh; ch++) {
+      const s = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+    }
+  }
+  return new Blob([ab], { type: 'audio/wav' });
+}
+
+// ─── PNG → JPG (Canvas) ───────────────────────────────────────────────────────
+function convertPng() {
+  const file = files.png;
+  if (!file) return;
+
+  document.getElementById('btn-png').disabled = true;
+  showProgress('png', 'Loading image…');
+  setProgress('png', 20);
+
+  const img = new Image();
+  const url = URL.createObjectURL(file);
+
+  img.onload = () => {
+    setProgress('png', 50, 'Drawing on canvas…');
+    const canvas = document.createElement('canvas');
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0);
+
+    setProgress('png', 80, 'Encoding JPG…');
+    canvas.toBlob(blob => {
+      setProgress('png', 100, 'Done!');
+      const outName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+      download(blob, outName);
+      setStatus('png', '✅ Converted and downloaded as ' + outName, 'success');
+      URL.revokeObjectURL(url);
+      document.getElementById('btn-png').disabled = false;
+    }, 'image/jpeg', 0.92);
+  };
+
+  img.onerror = () => {
+    setStatus('png', '❌ Could not load image.', 'error');
+    URL.revokeObjectURL(url);
+    document.getElementById('btn-png').disabled = false;
+  };
+
+  img.src = url;
+}
+
+// ─── PDF → DOCX (pdf.js + manual DOCX builder) ───────────────────────────────
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+async function convertPdf() {
+  const file = files.pdf;
+  if (!file) return;
+
+  document.getElementById('btn-pdf').disabled = true;
+  showProgress('pdf', 'Loading PDF…');
+  setProgress('pdf', 5);
+
+  try {
+    const arrayBuf = await file.arrayBuffer();
+    setProgress('pdf', 15, 'Parsing pages…');
+
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuf }).promise;
+    const totalPages = pdf.numPages;
+    let fullText = '';
+
+    for (let i = 1; i <= totalPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      const pageText = content.items.map(item => item.str).join(' ');
+      fullText += `\n\n--- Page ${i} ---\n\n${pageText}`;
+      setProgress('pdf', 15 + (i / totalPages) * 65, `Reading page ${i} of ${totalPages}…`);
+    }
+
+    setProgress('pdf', 85, 'Building DOCX…');
+    const docxBlob = buildDocx(file.name, fullText, totalPages);
+
+    setProgress('pdf', 100, 'Done!');
+    const outName = file.name.replace(/\.pdf$/i, '') + '.docx';
+    download(docxBlob, outName);
+    setStatus('pdf', `✅ ${totalPages} page(s) extracted and saved as ${outName}`, 'success');
+  } catch (e) {
+    setProgress('pdf', 0);
+    setStatus('pdf', '❌ Error: ' + (e.message || 'Failed to read PDF.'), 'error');
+  }
+  document.getElementById('btn-pdf').disabled = false;
+}
+
+// Minimal DOCX builder (Office Open XML, single-file zip)
+function buildDocx(srcName, text, pages) {
+  // Split into paragraphs
+  const paras = text.split('\n').map(line => line.trim());
+
+  const xmlParas = paras.map(line => {
+    if (!line) return '<w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>';
+    const safe = line.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    const bold = line.startsWith('--- Page');
+    return `<w:p>
+      <w:pPr><w:spacing w:after="120"/></w:pPr>
+      <w:r>
+        ${bold ? '<w:rPr><w:b/><w:color w:val="1a4a8a"/></w:rPr>' : ''}
+        <w:t xml:space="preserve">${safe}</w:t>
+      </w:r>
+    </w:p>`;
+  }).join('\n');
+
+  const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:wpc="http://schemas.microsoft.com/office/word/2010/wordprocessingCanvas"
+  xmlns:cx="http://schemas.microsoft.com/office/drawing/2014/chartex"
+  xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"
+  xmlns:o="urn:schemas-microsoft-com:office:office"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+  xmlns:v="urn:schemas-microsoft-com:vml"
+  xmlns:wp14="http://schemas.microsoft.com/office/word/2010/wordprocessingDrawing"
+  xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+  xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:w14="http://schemas.microsoft.com/office/word/2010/wordml"
+  xmlns:w15="http://schemas.microsoft.com/office/word/2012/wordml"
+  xmlns:w16cex="http://schemas.microsoft.com/office/word/2018/wordml/cex"
+  xmlns:w16cid="http://schemas.microsoft.com/office/word/2016/wordml/cid"
+  xmlns:w16="http://schemas.microsoft.com/office/word/2018/wordml"
+  xmlns:w16sdtdh="http://schemas.microsoft.com/office/word/2020/wordml/sdtdatahash"
+  xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex"
+  xmlns:wpg="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup"
+  xmlns:wpi="http://schemas.microsoft.com/office/word/2010/wordprocessingInk"
+  xmlns:wne="http://schemas.microsoft.com/office/word/2006/wordml"
+  xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"
+  mc:Ignorable="w14 w15 w16se w16cid w16 w16cex w16sdtdh wp14">
+  <w:body>
+    <w:p>
+      <w:pPr><w:spacing w:after="200"/></w:pPr>
+      <w:r>
+        <w:rPr><w:b/><w:sz w:val="36"/></w:rPr>
+        <w:t>${srcName.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:r>
+        <w:rPr><w:color w:val="888888"/><w:sz w:val="18"/></w:rPr>
+        <w:t>Converted by FileFlip · ${pages} page(s) · ${new Date().toLocaleDateString()}</w:t>
+      </w:r>
+    </w:p>
+    <w:p><w:r><w:t></w:t></w:r></w:p>
+    ${xmlParas}
+    <w:sectPr>
+      <w:pgSz w:w="12240" w:h="15840"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+  const relsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+  const wordRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+</Relationships>`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+  // Build ZIP manually (store method, no compression for simplicity)
+  return createZip([
+    { name: '[Content_Types].xml', data: contentTypesXml },
+    { name: '_rels/.rels', data: relsXml },
+    { name: 'word/document.xml', data: docXml },
+    { name: 'word/_rels/document.xml.rels', data: wordRelsXml },
+  ]);
+}
+
+// ─── Tiny ZIP writer (store, no compression) ──────────────────────────────────
+function createZip(entries) {
+  const enc = new TextEncoder();
+  const parts = [];
+  const centralDir = [];
+  let offset = 0;
+
+  for (const entry of entries) {
+    const nameBytes = enc.encode(entry.name);
+    const dataBytes = enc.encode(entry.data);
+    const crc = crc32(dataBytes);
+    const date = dosDate(new Date());
+
+    const local = new DataView(new ArrayBuffer(30 + nameBytes.length));
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, 0, true);
+    local.setUint16(8, 0, true); // store
+    local.setUint16(10, date.time, true);
+    local.setUint16(12, date.date, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, dataBytes.length, true);
+    local.setUint32(22, dataBytes.length, true);
+    local.setUint16(26, nameBytes.length, true);
+    local.setUint16(28, 0, true);
+    for (let i = 0; i < nameBytes.length; i++) local.setUint8(30 + i, nameBytes[i]);
+
+    parts.push(new Uint8Array(local.buffer), dataBytes);
+
+    const cd = new DataView(new ArrayBuffer(46 + nameBytes.length));
+    cd.setUint32(0, 0x02014b50, true);
+    cd.setUint16(4, 20, true); cd.setUint16(6, 20, true);
+    cd.setUint16(8, 0, true); cd.setUint16(10, 0, true);
+    cd.setUint16(12, date.time, true); cd.setUint16(14, date.date, true);
+    cd.setUint32(16, crc, true);
+    cd.setUint32(20, dataBytes.length, true); cd.setUint32(24, dataBytes.length, true);
+    cd.setUint16(28, nameBytes.length, true);
+    cd.setUint16(30, 0, true); cd.setUint16(32, 0, true);
+    cd.setUint16(34, 0, true); cd.setUint32(38, 0, true);
+    cd.setUint32(42, offset, true);
+    for (let i = 0; i < nameBytes.length; i++) cd.setUint8(46 + i, nameBytes[i]);
+    centralDir.push(new Uint8Array(cd.buffer));
+
+    offset += 30 + nameBytes.length + dataBytes.length;
+  }
+
+  const cdSize = centralDir.reduce((s, b) => s + b.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(4, 0, true); eocd.setUint16(6, 0, true);
+  eocd.setUint16(8, entries.length, true); eocd.setUint16(10, entries.length, true);
+  eocd.setUint32(12, cdSize, true); eocd.setUint32(16, offset, true);
+  eocd.setUint16(20, 0, true);
+
+  const all = [...parts, ...centralDir, new Uint8Array(eocd.buffer)];
+  const total = all.reduce((s, b) => s + b.length, 0);
+  const out = new Uint8Array(total);
+  let pos = 0;
+  for (const b of all) { out.set(b, pos); pos += b.length; }
+  return new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+
+function dosDate(d) {
+  return {
+    time: (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1),
+    date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()
+  };
+}
+
+function crc32(data) {
+  let crc = -1;
+  const table = crc32.table || (crc32.table = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let j = 0; j < 8; j++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c;
+    }
+    return t;
+  })());
+  for (let i = 0; i < data.length; i++) crc = (crc >>> 8) ^ table[(crc ^ data[i]) & 0xFF];
+  return (crc ^ -1) >>> 0;
+}
+
+// ─── Drag-over styling ────────────────────────────────────────────────────────
+document.querySelectorAll('.drop-zone').forEach(dz => {
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('dragover'); });
+});
+</script>
+</body>
+</html>
